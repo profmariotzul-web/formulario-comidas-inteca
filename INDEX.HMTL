@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Formulario de Comidas Típicas</title>
+</head>
+<body>
+    <h1>Registro de Platillos Típicos</h1>
+    <p>
+        📅 <strong>Fecha:</strong> 11 de septiembre de 2025<br>
+        🕒 <strong>Hora:</strong> 12:00 p.m en adelante<br>
+        📌 <strong>Lugar:</strong> Instalaciones de INTECAP Totonicapán
+    </p>
+
+    <h2>Agregar Platillo típico</h2>
+    <form id="formulario">
+        <label for="nombre">Nombre completo:</label><br>
+        <input type="text" id="nombre" required><br><br>
+
+        <label for="platillo">Nombre del platillo típico:</label><br>
+        <input type="text" id="platillo" required><br><br>
+
+        <button type="submit">Agregar</button>
+    </form>
+
+    <h3>Listado de platillos:</h3>
+    <ul id="listaPlatillos"></ul>
+
+    <script>
+        // Usa un Map para almacenar el nombre del platillo como clave y el nombre de la persona como valor
+        const platillosMap = new Map();
+        const listaPlatillosHTML = document.getElementById('listaPlatillos');
+
+        // Función para guardar los datos en localStorage
+        function guardarPlatillos() {
+            localStorage.setItem('platillosGuardados', JSON.stringify(Array.from(platillosMap.entries())));
+        }
+
+        // Función para cargar los datos desde localStorage al iniciar
+        function cargarPlatillos() {
+            const platillosGuardados = localStorage.getItem('platillosGuardados');
+            if (platillosGuardados) {
+                const platillosArray = JSON.parse(platillosGuardados);
+                platillosArray.forEach(([platillo, persona]) => {
+                    platillosMap.set(platillo, persona);
+                    const li = document.createElement('li');
+                    li.textContent = `${persona} agregó: ${platillo.charAt(0).toUpperCase() + platillo.slice(1)}`;
+                    listaPlatillosHTML.appendChild(li);
+                });
+            }
+        }
+
+        // Cargar los platillos al cargar la página
+        window.addEventListener('load', cargarPlatillos);
+
+        // Manejar el envío del formulario
+        document.getElementById('formulario').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nombrePersona = document.getElementById('nombre').value.trim();
+            const nombrePlatillo = document.getElementById('platillo').value.trim().toLowerCase();
+
+            if (platillosMap.has(nombrePlatillo)) {
+                alert(`¡Atención! El platillo "${nombrePlatillo.charAt(0).toUpperCase() + nombrePlatillo.slice(1)}" ya ha sido agregado por ${platillosMap.get(nombrePlatillo)}.`);
+            } else {
+                platillosMap.set(nombrePlatillo, nombrePersona);
+                const li = document.createElement('li');
+                li.textContent = `${nombrePersona} agregó: ${nombrePlatillo.charAt(0).toUpperCase() + nombrePlatillo.slice(1)}`;
+                listaPlatillosHTML.appendChild(li);
+
+                // Opcional: limpiar los campos después de agregar
+                document.getElementById('nombre').value = '';
+                document.getElementById('platillo').value = '';
+                
+                // Guardar los platillos después de agregar uno nuevo
+                guardarPlatillos();
+            }
+        });
+    </script>
+</body>
+</html>
